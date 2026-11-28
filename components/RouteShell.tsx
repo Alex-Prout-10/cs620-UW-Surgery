@@ -6,8 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Nav from '@/components/Nav';
 import AccessibilityToggles from '@/components/AccessibilityToggles';
-
-const HOME_THEME_STORAGE_KEY = 'navigator_home_theme';
+import { readLightModePreference, THEME_STORAGE_KEY } from '@/lib/theme';
 
 export default function RouteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -17,7 +16,7 @@ export default function RouteShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      setHomeLightMode(localStorage.getItem(HOME_THEME_STORAGE_KEY) !== 'dark');
+      setHomeLightMode(readLightModePreference('navigator_home_theme'));
     } catch {
       setHomeLightMode(true);
     }
@@ -30,7 +29,7 @@ export default function RouteShell({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     root.classList.toggle('home-light-mode', homeLightMode);
     try {
-      localStorage.setItem(HOME_THEME_STORAGE_KEY, homeLightMode ? 'light' : 'dark');
+      localStorage.setItem(THEME_STORAGE_KEY, homeLightMode ? 'light' : 'dark');
     } catch {
       // The theme control still works for this page view if storage is unavailable.
     }
@@ -60,7 +59,7 @@ export default function RouteShell({ children }: { children: ReactNode }) {
                 <Link href="/" className="site-home-brand" aria-label="UW Adrenal Nodule Patient Guide home">
                   <span className="site-home-mark" aria-hidden="true">W</span>
                   <span className="site-home-brand-copy">
-                    <strong>UW Endocrinology</strong>
+                    <strong>UW Endocrine Surgery</strong>
                     <small>Adrenal Nodule Navigator</small>
                   </span>
                 </Link>

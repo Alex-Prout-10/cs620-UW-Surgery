@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import AccessibilityToggles from '@/components/AccessibilityToggles';
 import { COMMON_QUESTIONS } from '@/lib/commonQuestions';
+import { readLightModePreference, THEME_STORAGE_KEY } from '@/lib/theme';
 
 type InfoPanel = 'questions' | 'about' | 'testing' | 'resources' | 'safety';
 
@@ -16,8 +17,6 @@ type ChatWorkspaceProps = {
   onNewChat: () => void;
   onQuestionSelect: (prompt: string) => void;
 };
-
-const CHAT_THEME_STORAGE_KEY = 'navigator_chat_theme';
 
 const infoItems: { id: InfoPanel; label: string; icon: string }[] = [
   { id: 'questions', label: 'Common questions', icon: 'question' },
@@ -62,32 +61,6 @@ function SmallIcon({ name }: { name: string }) {
       className="chat-ui-icon"
     >
       {paths[name] ?? paths.info}
-    </svg>
-  );
-}
-
-function NetworkArt() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 440 280"
-      fill="none"
-      className="chat-network-art"
-    >
-      <path d="m32 186 75-88 72 35 69-86 81 68 77-43M107 98l8 100 64-65 39 89 69-107 52 105 60-108M179 133l48-2 47-16 70-38" />
-      <circle cx="32" cy="186" r="4" />
-      <circle cx="107" cy="98" r="5" />
-      <circle cx="115" cy="198" r="3" />
-      <circle cx="179" cy="133" r="5" />
-      <circle cx="188" cy="133" r="2" />
-      <circle cx="227" cy="222" r="4" />
-      <circle cx="248" cy="47" r="4" />
-      <circle cx="274" cy="115" r="5" />
-      <circle cx="329" cy="115" r="3" />
-      <circle cx="350" cy="72" r="5" />
-      <circle cx="406" cy="72" r="3" />
-      <circle cx="352" cy="222" r="4" />
-      <circle cx="406" cy="114" r="5" />
     </svg>
   );
 }
@@ -177,6 +150,9 @@ function InfoContent({
   if (panel === 'resources') {
     return (
       <div className="chat-resource-list">
+        <a href="/The_Adrenal_Gland_Patient_Guide.pdf" target="_blank" rel="noreferrer">
+          <span><strong>The adrenal gland patient guide</strong><small>Patient education guide (PDF)</small></span><SmallIcon name="external" />
+        </a>
         <a href="https://www.uwhealth.org/treatments/endocrine-surgery" target="_blank" rel="noreferrer">
           <span><strong>UW Endocrine Surgery</strong><small>Clinic and treatment information</small></span><SmallIcon name="external" />
         </a>
@@ -214,7 +190,7 @@ export default function ChatWorkspace({
   onQuestionSelect,
 }: ChatWorkspaceProps) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(false);
   const [activePanel, setActivePanel] = useState<InfoPanel | null>(null);
   const [lightMode, setLightMode] = useState(true);
   const [themePreferenceLoaded, setThemePreferenceLoaded] = useState(false);
@@ -227,7 +203,7 @@ export default function ChatWorkspace({
 
   useEffect(() => {
     try {
-      setLightMode(localStorage.getItem(CHAT_THEME_STORAGE_KEY) !== 'dark');
+      setLightMode(readLightModePreference('navigator_chat_theme'));
     } catch {
       setLightMode(true);
     }
@@ -237,7 +213,7 @@ export default function ChatWorkspace({
   useEffect(() => {
     if (!themePreferenceLoaded) return;
     try {
-      localStorage.setItem(CHAT_THEME_STORAGE_KEY, lightMode ? 'light' : 'dark');
+      localStorage.setItem(THEME_STORAGE_KEY, lightMode ? 'light' : 'dark');
     } catch {
       // The theme still works for this visit if storage is unavailable.
     }
@@ -358,10 +334,18 @@ export default function ChatWorkspace({
           </button>
           <Link href="/" className="chat-brand" aria-label="UW Adrenal Nodule Patient Guide home">
             <span className="chat-brand-mark" aria-hidden="true">W</span>
-            <span className="chat-brand-copy"><strong>UW Endocrinology</strong><small>Adrenal Nodule Navigator</small></span>
+            <span className="chat-brand-copy"><strong>UW Endocrine Surgery</strong><small>Adrenal Nodule Navigator</small></span>
           </Link>
         </div>
         <div className="chat-header-tools">
+          <button
+            type="button"
+            className="chat-header-safety-button"
+            aria-label="Safety and privacy details"
+            onClick={(event) => openPanel('safety', event.currentTarget)}
+          >
+            <SmallIcon name="shield" /><span>Safety &amp; privacy</span>
+          </button>
           <a className="chat-header-phone" href="tel:+16082422888">Clinic <strong>(608) 242-2888</strong></a>
           <button
             type="button"
@@ -440,34 +424,41 @@ export default function ChatWorkspace({
         </aside>
 
         <main className="chat-main">
-          <div className="chat-main-topline">
-            <div><span className="chat-status-dot" />UW Endocrinology Resource</div>
-            <button
-              type="button"
-              className="chat-main-info-button"
-              onClick={(event) => openPanel('safety', event.currentTarget)}
-            >
-              <SmallIcon name="shield" /><span>Safety & privacy</span>
-            </button>
+          <div className="chat-ambient-art" aria-hidden="true">
+            <svg viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none">
+              <g className="chat-ambient-contours">
+                <path d="M-90 690C145 605 225 470 432 468c187-2 223 139 419 143 193 4 308-132 694-89" />
+                <path d="M-100 735c249-92 324-212 525-218 180-5 239 119 422 126 210 8 337-126 700-82" />
+                <path d="M-80 780c263-90 365-196 568-202 174-5 244 93 414 104 230 15 383-105 684-55" />
+                <path d="M-30 825c251-75 386-166 588-175 179-8 249 69 420 81 225 16 376-74 620-30" />
+              </g>
+              <g className="chat-ambient-fibonacci">
+                <path
+                  className="chat-ambient-fibonacci-path"
+                  d="M1110 346 L1111.9 345.6 L1113.9 345.3 L1116 345.4 L1118.2 345.8 L1120.4 346.4 L1122.6 347.4 L1124.7 348.7 L1126.7 350.4 L1128.6 352.3 L1130.2 354.6 L1131.6 357.2 L1132.7 360 L1133.4 363.1 L1133.7 366.4 L1133.6 369.8 L1133 373.3 L1132 376.9 L1130.4 380.4 L1128.3 383.8 L1125.6 387 L1122.4 390 L1118.8 392.7 L1114.6 394.9 L1110 396.7 L1105 397.8 L1099.7 398.4 L1094.2 398.2 L1088.5 397.3 L1082.7 395.5 L1077 393 L1071.5 389.5 L1066.3 385.3 L1061.4 380.1 L1057.1 374.2 L1053.5 367.4 L1050.7 360 L1048.8 351.9 L1047.9 343.4 L1048.2 334.4 L1049.7 325.2 L1052.5 315.9 L1056.7 306.7 L1062.2 297.7 L1069.1 289.2 L1077.4 281.4 L1087.1 274.5 L1098 268.6 L1110 264 L1123 261 L1136.9 259.6 L1151.4 260 L1166.3 262.4 L1181.4 267 L1196.3 273.7 L1210.8 282.7 L1224.5 293.9 L1237.2 307.3 L1248.4 322.9 L1257.9 340.5 L1265.3 360 L1270.2 381.1 L1272.5 403.5 L1271.8 427 L1267.9 451.1 L1260.5 475.5 L1249.7 499.7 L1235.1 523.1 L1217 545.3 L1195.2 565.8 L1170 584 L1141.5 599.3 L1110 611.2"
+                />
+                <circle className="chat-ambient-point chat-ambient-point--slow" cx="1110" cy="611" r="4" />
+              </g>
+              <g className="chat-ambient-orbit">
+                <ellipse cx="1134" cy="280" rx="242" ry="102" transform="rotate(-24 1134 280)" />
+                <ellipse cx="1134" cy="280" rx="198" ry="70" transform="rotate(-24 1134 280)" />
+                <path d="M868 345c80-100 177-155 294-166 82-8 153 8 218 48" />
+                <circle className="chat-ambient-point" cx="945" cy="222" r="4" />
+                <circle className="chat-ambient-point chat-ambient-point--slow" cx="1290" cy="324" r="3" />
+              </g>
+              <g className="chat-ambient-coordinate">
+                <path d="M190 130h82M231 89v82M1280 660h90M1325 615v90" />
+                <circle cx="231" cy="130" r="2" />
+                <circle cx="1325" cy="660" r="2" />
+              </g>
+            </svg>
           </div>
-
-          <div className={`chat-network-wrap${isEmpty ? ' chat-network-wrap--welcome' : ''}`}><NetworkArt /></div>
-
           <section id="chat-conversation" className="chat-transcript" aria-label="Conversation">
             <div className={`chat-conversation-column${isEmpty ? ' chat-conversation-column--empty' : ''}`}>
               {isEmpty && (
                 <div className="chat-welcome">
-                  <div className="chat-welcome-mark" aria-hidden="true"><span>W</span><i /><i /><i /></div>
-                  <p className="chat-welcome-kicker">UW Adrenal Nodule team</p>
-                  <h1>What would you like to understand about your adrenal nodule?</h1>
-                  <p className="chat-welcome-description">Ask a question or choose a prompt to add it to your message. You decide when to send.</p>
-                  <div className="chat-welcome-prompts" aria-label="Suggested questions">
-                    {COMMON_QUESTIONS.slice(0, 4).map((question) => (
-                      <button key={question.id} type="button" onClick={() => onQuestionSelect(question.prompt)}>
-                        <span>{question.label}</span><SmallIcon name="arrow" />
-                      </button>
-                    ))}
-                  </div>
+                  <h1>How can I help you understand your adrenal nodule?</h1>
+                  <p className="chat-welcome-description">Ask a question below. Open the guide menu for common questions and patient resources.</p>
                 </div>
               )}
               {conversation}

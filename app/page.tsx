@@ -197,7 +197,11 @@ export default function HomePage() {
           <div className="home-guide-divider" />
 
           <div className="home-guide-group home-guide-resources">
-            <span className="home-guide-label">UW resources</span>
+            <span className="home-guide-label">Education and resources</span>
+            <a href="/The_Adrenal_Gland_Patient_Guide.pdf" target="_blank" rel="noreferrer">
+              The adrenal gland patient guide
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M14 4h6v6M20 4l-9 9" /><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" /></svg>
+            </a>
             <a href="https://www.uwhealth.org/treatments/endocrine-surgery" target="_blank" rel="noreferrer">
               Endocrine Surgery
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M14 4h6v6M20 4l-9 9" /><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" /></svg>
@@ -245,7 +249,7 @@ export default function HomePage() {
           <section className="home-video-section" aria-labelledby="home-title">
             <div className="home-eyebrow">
               <span className="home-status-dot" aria-hidden="true" />
-              UW Endocrinology Resource
+              UW Endocrine Surgery Resource
             </div>
             <div className="home-heading-row">
               <div>
