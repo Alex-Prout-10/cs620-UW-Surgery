@@ -4,7 +4,7 @@ import { runAgentPipeline } from '@/lib/agents/pipeline';
 import type { PipelineTrace } from '@/lib/agents/schemas';
 import { prisma } from '@/lib/prisma';
 import { BASE_DISCLAIMERS, hasDirectSelfHarmCrisis, stripPromptInjection } from '@/lib/safety';
-import { getCommonQuestionAnswer } from '@/lib/commonQuestions';
+import { getCommonQuestionAnswer, type CommonQuestion } from '@/lib/commonQuestions';
 
 export const runtime = 'nodejs';
 
@@ -101,14 +101,20 @@ async function saveChatTurn(
   }
 }
 
-function buildApprovedAnswer(answer: string, sources: string[] = []) {
+function buildApprovedAnswer(question: CommonQuestion) {
   return {
     mode: 'faq' as const,
-    assistant_message: answer,
-    response_overview: answer,
+    assistant_message: question.answer,
+    response_overview: question.answer,
     response_details: [],
-    citations: sources.map((source) => ({ citation_key: source, quote: null })),
-    ui_cards: [],
+    citations: (question.sources ?? []).map((source) => ({ citation_key: source, quote: null })),
+    ui_cards: [
+      {
+        type: 'questions_to_ask' as const,
+        title: 'Suggested next questions',
+        content: { questions: question.followUpQuestions },
+      },
+    ],
     suggested_actions: [],
     triage_level: 'none' as const,
     pipeline_trace: null
@@ -155,7 +161,7 @@ export async function POST(request: NextRequest) {
     // This avoids unnecessary model calls and keeps the answer stable.
     const approvedQuestion = getCommonQuestionAnswer(sanitizedMessage);
     if (approvedQuestion) {
-      const response = buildApprovedAnswer(approvedQuestion.answer, approvedQuestion.sources);
+      const response = buildApprovedAnswer(approvedQuestion);
       await saveChatTurn(sessionId, sanitizedMessage, response);
       return jsonWithSession(response, sessionId);
     }

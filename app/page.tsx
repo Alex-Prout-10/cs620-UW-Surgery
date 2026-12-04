@@ -198,9 +198,9 @@ export default function HomePage() {
 
           <div className="home-guide-group home-guide-resources">
             <span className="home-guide-label">Education and resources</span>
-            <a href="/The_Adrenal_Gland_Patient_Guide.pdf" target="_blank" rel="noreferrer">
+            <a href="/adrenal-guide">
               The adrenal gland patient guide
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M14 4h6v6M20 4l-9 9" /><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" /></svg>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </a>
             <a href="https://www.uwhealth.org/treatments/endocrine-surgery" target="_blank" rel="noreferrer">
               Endocrine Surgery
@@ -404,13 +404,13 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section className="home-chatbot-launch" aria-labelledby="home-chatbot-launch-title">
-            <div>
+          <section className="home-lab-section home-chatbot-launch" aria-labelledby="home-chatbot-launch-title">
+            <div className="home-lab-heading">
               <span className="home-section-kicker">READY WHEN YOU ARE</span>
               <h2 id="home-chatbot-launch-title">Have a question?</h2>
-              <p>Open the chatbot to explore general questions about adrenal nodule care.</p>
             </div>
-            <Link href="/chat" className="home-chatbot-launch-link">
+            <p className="home-chatbot-intro">Open the chatbot to explore general questions about adrenal nodule care.</p>
+            <Link href="/chat" className="home-lab-toggle home-chatbot-launch-link">
               Open the chatbot
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M5 12h14M13 6l6 6-6 6" />

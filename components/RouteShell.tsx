@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Nav from '@/components/Nav';
 import AccessibilityToggles from '@/components/AccessibilityToggles';
+import BrandMark from '@/components/BrandMark';
 import { readLightModePreference, THEME_STORAGE_KEY } from '@/lib/theme';
 
 export default function RouteShell({ children }: { children: ReactNode }) {
@@ -57,7 +58,7 @@ export default function RouteShell({ children }: { children: ReactNode }) {
             {isHome ? (
               <nav className="site-home-nav" aria-label="Main navigation">
                 <Link href="/" className="site-home-brand" aria-label="UW Adrenal Nodule Patient Guide home">
-                  <span className="site-home-mark" aria-hidden="true">W</span>
+                  <BrandMark className="site-home-mark" />
                   <span className="site-home-brand-copy">
                     <strong>UW Endocrine Surgery</strong>
                     <small>Adrenal Nodule Navigator</small>

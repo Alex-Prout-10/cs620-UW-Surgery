@@ -572,6 +572,36 @@ export default function ChatPage() {
               )}
             </div>
 
+            {message.role === "assistant" &&
+              message.data &&
+              message.data.triage_level === "none" &&
+              message.data.ui_cards.length > 0 && (
+                <div className="chat-turn-followups">
+                  {message.data.ui_cards.map((card, index) => (
+                    <CardRenderer
+                      key={`${card.type}-${index}`}
+                      card={card}
+                      onQuickReply={handleQuickReply}
+                      disabled={loading}
+                      selectedSymptoms={
+                        Array.isArray(clientState?.selectedSymptoms)
+                          ? (clientState.selectedSymptoms as string[])
+                          : []
+                      }
+                      onSymptomSubmit={handleSymptomUpdate}
+                      onShareSummary={handleShareSummary}
+                      config={{
+                        billing_phone: appConfig.billing_phone ?? null,
+                        scheduling_link: appConfig.scheduling_link ?? null,
+                        what_to_bring: appConfig.what_to_bring ?? null,
+                        emergency_guidance:
+                          appConfig.emergency_guidance ?? null,
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
+
             {message.role === "assistant" && message.responseTimeMs != null && (
               <p className="chat-response-time">
                 Response time: {(message.responseTimeMs / 1000).toFixed(1)} seconds
@@ -605,30 +635,6 @@ export default function ChatPage() {
                 {message.data.citations.length > 0 && (
                   <CitationList citations={message.data.citations} />
                 )}
-
-                <div className="grid gap-3">
-                  {message.data.ui_cards.map((card, index) => (
-                    <CardRenderer
-                      key={`${card.type}-${index}`}
-                      card={card}
-                      onQuickReply={handleQuickReply}
-                      selectedSymptoms={
-                        Array.isArray(clientState?.selectedSymptoms)
-                          ? (clientState.selectedSymptoms as string[])
-                          : []
-                      }
-                      onSymptomSubmit={handleSymptomUpdate}
-                      onShareSummary={handleShareSummary}
-                      config={{
-                        billing_phone: appConfig.billing_phone ?? null,
-                        scheduling_link: appConfig.scheduling_link ?? null,
-                        what_to_bring: appConfig.what_to_bring ?? null,
-                        emergency_guidance:
-                          appConfig.emergency_guidance ?? null,
-                      }}
-                    />
-                  ))}
-                </div>
 
                 {/* {message.data.suggested_actions?.length > 0 && (
                   <div className="flex flex-wrap gap-2">

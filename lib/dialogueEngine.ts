@@ -20,7 +20,7 @@ const ANSWER_RETRIEVAL_MAX_PER_SOURCE = 3;
 
 // We only have one card type left!
 const CARD_TITLES: Record<(typeof CardTypeEnum.options)[number], string> = {
-  questions_to_ask: "Questions you can ask your doctor",
+  questions_to_ask: "Suggested next questions",
 };
 
 function sanitizeUserMessage(message: string) {
@@ -452,7 +452,7 @@ CONVERSATION CONTINUITY:
 
 FORMATTING INSTRUCTIONS:
 - Do not put Markdown, bullets, headings, or numbering inside response_overview or response_details. The interface formats those fields.
-- When "questions_to_ask" is included in Cards to include, return exactly 2 to 3 specific questions the patient can ask about the current topic. Ground each question in the current answer or supplied knowledge chunks. Each question must help the patient prepare, understand a result, or know the next decision in their care. Do not repeat information already given, ask generic monitoring questions that are not supported by the current topic, assume a diagnosis, recommend treatment, or repeat the questions in assistant_message.
+- When "questions_to_ask" is included in Cards to include, return exactly 2 to 3 specific follow-up questions the patient can ask the Navigator about the current topic. Ground each question in the current answer or supplied knowledge chunks. Each question must help the patient understand a result or choose a safe next step in their care. Do not repeat information already given, ask generic monitoring questions that are not supported by the current topic, assume a diagnosis, recommend treatment, or repeat the questions in assistant_message.
 
 CLINIC CONFIG:
 - clinic_description: ${appConfig.clinic_description ?? "not provided"}

@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import AccessibilityToggles from '@/components/AccessibilityToggles';
+import BrandMark from '@/components/BrandMark';
 import { COMMON_QUESTIONS } from '@/lib/commonQuestions';
 import { readLightModePreference, THEME_STORAGE_KEY } from '@/lib/theme';
 
-type InfoPanel = 'questions' | 'about' | 'testing' | 'resources' | 'safety';
+type InfoPanel = 'about' | 'testing' | 'resources' | 'safety';
 
 type ChatWorkspaceProps = {
   children: ReactNode;
@@ -19,7 +20,6 @@ type ChatWorkspaceProps = {
 };
 
 const infoItems: { id: InfoPanel; label: string; icon: string }[] = [
-  { id: 'questions', label: 'Common questions', icon: 'question' },
   { id: 'about', label: 'About this chatbot', icon: 'info' },
   { id: 'testing', label: 'Lab testing guide', icon: 'lab' },
   { id: 'resources', label: 'Resources', icon: 'book' },
@@ -27,7 +27,6 @@ const infoItems: { id: InfoPanel; label: string; icon: string }[] = [
 ];
 
 const infoEyebrows: Record<InfoPanel, string> = {
-  questions: 'Patient guide',
   about: 'Chatbot guide',
   testing: 'Test preparation',
   resources: 'Patient resources',
@@ -39,12 +38,10 @@ function SmallIcon({ name }: { name: string }) {
     menu: <><path d="M4 6h16M4 12h16M4 18h16" /></>,
     close: <><path d="m6 6 12 12M18 6 6 18" /></>,
     plus: <><path d="M12 5v14M5 12h14" /></>,
-    question: <><circle cx="12" cy="12" r="9" /><path d="M9.8 9a2.3 2.3 0 1 1 3.8 1.7c-1 .8-1.6 1.1-1.6 2.6M12 17h.01" /></>,
     info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>,
     lab: <><path d="M9 3h6M10 3v6l-5.2 8.2A2 2 0 0 0 6.5 20h11a2 2 0 0 0 1.7-2.8L14 9V3M8 15h8" /></>,
     book: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21zM4 5.5v15M8 7h8M8 11h8" /></>,
     shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></>,
-    arrow: <><path d="M12 19V5M5 12l7-7 7 7" /></>,
     external: <><path d="M14 4h6v6M20 4l-9 9" /><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" /></>,
     chevron: <><path d="m7 10 5 5 5-5" /></>,
   };
@@ -65,34 +62,7 @@ function SmallIcon({ name }: { name: string }) {
   );
 }
 
-function InfoContent({
-  panel,
-  onQuestionSelect,
-}: {
-  panel: InfoPanel;
-  onQuestionSelect: (prompt: string) => void;
-}) {
-  if (panel === 'questions') {
-    return (
-      <div className="chat-info-question-list">
-        <p className="chat-info-copy">
-          Choose a question to place it in the message field. You can edit it before sending.
-        </p>
-        {COMMON_QUESTIONS.map((question) => (
-          <button
-            key={question.id}
-            type="button"
-            className="chat-info-question"
-            onClick={() => onQuestionSelect(question.prompt)}
-          >
-            <span>{question.label}</span>
-            <SmallIcon name="arrow" />
-          </button>
-        ))}
-      </div>
-    );
-  }
-
+function InfoContent({ panel }: { panel: InfoPanel }) {
   if (panel === 'about') {
     return (
       <div className="chat-info-copy">
@@ -150,9 +120,9 @@ function InfoContent({
   if (panel === 'resources') {
     return (
       <div className="chat-resource-list">
-        <a href="/The_Adrenal_Gland_Patient_Guide.pdf" target="_blank" rel="noreferrer">
-          <span><strong>The adrenal gland patient guide</strong><small>Patient education guide (PDF)</small></span><SmallIcon name="external" />
-        </a>
+        <Link href="/adrenal-guide">
+          <span><strong>The adrenal gland patient guide</strong><small>Patient education webpage</small></span><SmallIcon name="book" />
+        </Link>
         <a href="https://www.uwhealth.org/treatments/endocrine-surgery" target="_blank" rel="noreferrer">
           <span><strong>UW Endocrine Surgery</strong><small>Clinic and treatment information</small></span><SmallIcon name="external" />
         </a>
@@ -190,7 +160,7 @@ export default function ChatWorkspace({
   onQuestionSelect,
 }: ChatWorkspaceProps) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(false);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
   const [activePanel, setActivePanel] = useState<InfoPanel | null>(null);
   const [lightMode, setLightMode] = useState(true);
   const [themePreferenceLoaded, setThemePreferenceLoaded] = useState(false);
@@ -301,11 +271,6 @@ export default function ChatWorkspace({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [mobileNavOpen]);
 
-  const pickQuestion = (prompt: string) => {
-    onQuestionSelect(prompt);
-    setActivePanel(null);
-  };
-
   return (
     <div className={`chat-app-shell${lightMode ? ' chat-app-shell--light' : ''}`}>
       <a className="chat-skip-link" href="#chat-conversation">Skip to conversation</a>
@@ -333,7 +298,7 @@ export default function ChatWorkspace({
             <SmallIcon name={mobileNavOpen ? 'close' : 'menu'} />
           </button>
           <Link href="/" className="chat-brand" aria-label="UW Adrenal Nodule Patient Guide home">
-            <span className="chat-brand-mark" aria-hidden="true">W</span>
+            <BrandMark className="chat-brand-mark" />
             <span className="chat-brand-copy"><strong>UW Endocrine Surgery</strong><small>Adrenal Nodule Navigator</small></span>
           </Link>
         </div>
@@ -458,7 +423,7 @@ export default function ChatWorkspace({
               {isEmpty && (
                 <div className="chat-welcome">
                   <h1>How can I help you understand your adrenal nodule?</h1>
-                  <p className="chat-welcome-description">Ask a question below. Open the guide menu for common questions and patient resources.</p>
+                  <p className="chat-welcome-description">Choose a common question below or ask your own. The guide menu has test information and patient resources.</p>
                 </div>
               )}
               {conversation}
@@ -466,7 +431,27 @@ export default function ChatWorkspace({
           </section>
 
           <div className="chat-composer-dock">
-            <div className="chat-composer-column">{children}</div>
+            <div className="chat-composer-column">
+              {isEmpty && (
+                <section className="chat-common-questions" aria-label="Common questions">
+                  <div className="chat-common-questions-heading">Common questions</div>
+                  <div className="chat-common-question-track" role="group" aria-label="Swipe or scroll to browse common questions">
+                    {COMMON_QUESTIONS.map((question) => (
+                      <button
+                        key={question.id}
+                        type="button"
+                        className="chat-common-question"
+                        aria-label={`Add question: ${question.label}`}
+                        onClick={() => onQuestionSelect(question.prompt)}
+                      >
+                        {question.label}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+              {children}
+            </div>
             <div className="chat-legal-line">
               General education, not a diagnosis. For an emergency, call 911.
               <button type="button" onClick={(event) => openPanel('safety', event.currentTarget)}>Privacy & safety details</button>
@@ -492,7 +477,7 @@ export default function ChatWorkspace({
                 </button>
               </div>
               <div className="chat-info-body">
-                <InfoContent panel={activePanel} onQuestionSelect={pickQuestion} />
+                <InfoContent panel={activePanel} />
               </div>
             </aside>
           </>
